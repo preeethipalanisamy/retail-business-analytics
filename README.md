@@ -288,4 +288,3 @@ The project owner reports successful local execution of the MySQL build/validati
 
 Business problem framing; data profiling and cleaning; quality-flag design; duplicate sensitivity analysis; pandas/NumPy transformation; reproducible pipeline design; MySQL staging and star-schema modelling; SQL CTEs, window functions, views and validation; RFM and cohort analysis; Power BI semantic modelling and DAX; slicers and visual interactions; conditional formatting and heatmaps; testing, reconciliation, data lineage and analytical communication.
 
-## Dataset attribution
