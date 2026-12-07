@@ -1,0 +1,66 @@
+{
+  "row_count": 1067371,
+  "column_count": 9,
+  "columns": [
+    "Invoice",
+    "StockCode",
+    "Description",
+    "Quantity",
+    "InvoiceDate",
+    "Price",
+    "Customer ID",
+    "Country",
+    "SourceSheet"
+  ],
+  "dtypes": {
+    "Invoice": "string",
+    "StockCode": "string",
+    "Description": "string",
+    "Quantity": "int64",
+    "InvoiceDate": "datetime64[ns]",
+    "Price": "float64",
+    "Customer ID": "float64",
+    "Country": "string",
+    "SourceSheet": "object"
+  },
+  "missing_values": {
+    "Invoice": 0,
+    "StockCode": 0,
+    "Description": 4382,
+    "Quantity": 0,
+    "InvoiceDate": 0,
+    "Price": 0,
+    "Customer ID": 243007,
+    "Country": 0,
+    "SourceSheet": 0
+  },
+  "exact_duplicate_rows": 34335,
+  "unique_invoice_ids": 53628,
+  "unique_stock_codes": 5304,
+  "unique_customers": 5942,
+  "unique_countries": 43,
+  "numeric_quality": {
+    "Quantity": {
+      "min": -80995,
+      "max": 80995,
+      "zero_rows": 0,
+      "negative_rows": 22950,
+      "null_rows": 0
+    },
+    "Price": {
+      "min": -53594.36,
+      "max": 38970.0,
+      "zero_rows": 6202,
+      "negative_rows": 5,
+      "null_rows": 0
+    }
+  },
+  "date_min": "2009-12-01T07:45:00",
+  "date_max": "2011-12-09T12:50:00",
+  "invalid_date_rows": 0,
+  "invoice_ids_starting_C": 19494,
+  "source_sheet_rows": {
+    "Year 2010-2011": 541910,
+    "Year 2009-2010": 525461
+  }
+}

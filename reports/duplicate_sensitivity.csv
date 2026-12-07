@@ -1,0 +1,3 @@
+﻿scenario,duplicate_rows_included,rows,revenue,units,invoices,identified_customers,revenue_difference_vs_deduplicated,row_difference_vs_deduplicated
+duplicate_inclusive_primary,33757,1041670,20972594.567999996,11420305,40077,5878,496334.1199999973,33757
+deduplicated_sensitivity,0,1007913,20476260.448,11205148,40077,5878,496334.1199999973,33757

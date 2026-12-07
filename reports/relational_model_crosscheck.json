@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "purpose": "Independent SQLite cross-check of Release 3.2 relational mapping; not MySQL execution",
+  "source_rows": 1067371,
+  "fact_rows": 1067371,
+  "dimension_rows": {
+    "dim_customer_including_unknown": 5943,
+    "dim_country_including_unknown": 44,
+    "dim_product": 8991,
+    "dim_date_including_unknown": 740,
+    "continuous_calendar_dates": 739
+  },
+  "primary_sales": {
+    "rows": 1041670,
+    "sales_value": 20972594.568,
+    "units": 11420305.0,
+    "invoices": 40077,
+    "identified_customers": 5878
+  },
+  "deduplicated_sensitivity": {
+    "rows": 1007913,
+    "sales_value": 20476260.448,
+    "units": 11205148.0,
+    "invoices": 40077,
+    "identified_customers": 5878
+  },
+  "duplicate_flags": {
+    "all": 34335,
+    "positive_sales": 33757
+  },
+  "monthly_reconciliation": {
+    "months": 25,
+    "months_matching_python_extract": 25,
+    "full_calendar_boundary_months": 16,
+    "not_full_calendar_boundary_months": 9
+  },
+  "orphan_dimension_keys": {
+    "product": 0,
+    "customer": 0,
+    "country": 0,
+    "date": 0
+  },
+  "limitation": "SQLite cross-check validates row mapping, dimension coverage, and aggregate reconciliation only. It does not validate MySQL 8 SQL syntax, LOAD DATA LOCAL INFILE behavior, server settings, optimizer behavior, or Power BI connectivity."
+}

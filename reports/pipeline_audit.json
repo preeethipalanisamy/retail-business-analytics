@@ -1,0 +1,35 @@
+{
+  "release": "3.0",
+  "source_file": "online_retail_II.xlsx",
+  "raw_rows": 1067371,
+  "primary_sales_definition": "positive quantity and unit price, non-cancellation invoice, valid date and stock code; exact duplicates retained and flagged",
+  "primary_sales": {
+    "rows": 1041670,
+    "revenue": 20972594.567999996,
+    "units": 11420305,
+    "invoices": 40077,
+    "identified_customers": 5878
+  },
+  "deduplicated_sensitivity": {
+    "rows": 1007913,
+    "revenue": 20476260.448,
+    "units": 11205148,
+    "invoices": 40077,
+    "identified_customers": 5878
+  },
+  "duplicate_rows_flagged": 34335,
+  "positive_sales_duplicate_rows_retained": 33757,
+  "unidentified_customer_rows": 243007,
+  "cancellation_invoice_rows": 19494,
+  "negative_quantity_rows": 22950,
+  "zero_quantity_rows": 0,
+  "negative_price_rows": 5,
+  "zero_price_rows": 6202,
+  "invalid_date_rows": 0,
+  "invalid_product_code_rows": 0,
+  "high_quantity_review_threshold": 1000,
+  "high_quantity_review_rows": 333,
+  "revenue_definition": "Quantity * UnitPrice; not profit",
+  "cancellation_interpretation": "Cancellation-related signals; not confirmed refunds",
+  "product_classification": "Rule-based reporting labels; inspect mapping before business use"
+}

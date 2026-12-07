@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "rows": 1067371,
+  "flag_counts": {
+    "HasValidDate": 1067371,
+    "HasValidProductCode": 1067371,
+    "IsPositiveSalesLine": 1041670,
+    "IsPositiveSalesLineDeduplicated": 1007913,
+    "primary_rows": 1041670,
+    "deduplicated_rows": 1007913,
+    "IsCancellationInvoice": 19494,
+    "IsNegativeQuantity": 22950,
+    "cancellation_invoice_rows": 19494,
+    "negative_quantity_rows": 22950,
+    "IsZeroPrice": 6202,
+    "IsUnidentifiedCustomer": 243007,
+    "unidentified_customer_rows": 243007,
+    "zero_price_rows": 6202,
+    "IsExactDuplicate": 34335,
+    "duplicate_rows": 34335,
+    "positive_duplicate_rows": 33757,
+    "IsNegativePrice": 5,
+    "negative_price_rows": 5
+  },
+  "empty_fields_by_column": {
+    "CustomerID": 243007,
+    "Description": 4382
+  },
+  "max_field_lengths": {
+    "Invoice": 7,
+    "StockCode": 12,
+    "Description": 35,
+    "Quantity": 6,
+    "InvoiceDate": 19,
+    "UnitPrice": 9,
+    "CustomerID": 5,
+    "Country": 20,
+    "SourceSheet": 14,
+    "IsExactDuplicate": 1,
+    "IsCancellationInvoice": 1,
+    "IsNegativeQuantity": 1,
+    "IsZeroQuantity": 1,
+    "IsNegativePrice": 1,
+    "IsZeroPrice": 1,
+    "HasValidDate": 1,
+    "HasValidProductCode": 1,
+    "IsUnidentifiedCustomer": 1,
+    "IsPositiveSalesLine": 1,
+    "IsPositiveSalesLineDeduplicated": 1,
+    "ProductCategory": 28
+  },
+  "quantity_range": [
+    "-80995",
+    "80995"
+  ],
+  "unit_price_range": [
+    "-53594.36",
+    "38970.0"
+  ],
+  "product_categories": {
+    "merchandise": 1061357,
+    "shipping_or_service": 4065,
+    "administrative_or_adjustment": 1853,
+    "test_or_sample": 17,
+    "gift_voucher": 79
+  },
+  "null_encoding": "empty CSV fields; SQL NULLIF converts empty fields to NULL"
+}
