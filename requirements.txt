@@ -1,0 +1,6 @@
+pandas>=2.1,<3.0
+numpy>=1.26,<3.0
+openpyxl>=3.1,<4.0
+pytest>=8.0,<10.0
+
+# MySQL is loaded through LOAD DATA LOCAL INFILE; no Python DB driver is required.
