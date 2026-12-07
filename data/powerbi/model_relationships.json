@@ -1,0 +1,58 @@
+{
+  "model": "Retail Business Analytics",
+  "storage_mode": "Import (recommended for the supplied MySQL star schema)",
+  "relationships": [
+    {
+      "from_table": "Dim Date",
+      "from_column": "date_key",
+      "to_table": "Fact Transaction Line",
+      "to_column": "date_key",
+      "cardinality": "one-to-many",
+      "cross_filter_direction": "single",
+      "active": true
+    },
+    {
+      "from_table": "Dim Product",
+      "from_column": "product_key",
+      "to_table": "Fact Transaction Line",
+      "to_column": "product_key",
+      "cardinality": "one-to-many",
+      "cross_filter_direction": "single",
+      "active": true
+    },
+    {
+      "from_table": "Dim Customer",
+      "from_column": "customer_key",
+      "to_table": "Fact Transaction Line",
+      "to_column": "customer_key",
+      "cardinality": "one-to-many",
+      "cross_filter_direction": "single",
+      "active": true
+    },
+    {
+      "from_table": "Dim Country",
+      "from_column": "country_key",
+      "to_table": "Fact Transaction Line",
+      "to_column": "country_key",
+      "cardinality": "one-to-many",
+      "cross_filter_direction": "single",
+      "active": true
+    },
+    {
+      "from_table": "Dim Customer",
+      "from_column": "customer_id",
+      "to_table": "Customer RFM",
+      "to_column": "CustomerID",
+      "cardinality": "one-to-one",
+      "cross_filter_direction": "single",
+      "active": true
+    }
+  ],
+  "notes": [
+    "Invoice number remains a degenerate dimension on the fact table.",
+    "Customer ID 0 is the unknown/missing customer member and must be excluded from identified-customer measures.",
+    "Use is_positive_sales_line for primary sales and is_positive_sales_line_deduplicated for sensitivity analysis.",
+    "The fact table is at one product line per invoice grain.",
+    "Customer RFM is a one-row-per-identified-customer analytical table; cohort retention is a standalone month-by-month aggregate."
+  ]
+}

@@ -1,0 +1,117 @@
+Primary Sales Value =
+CALCULATE(
+    SUM('Fact Transaction Line'[line_value]),
+    'Fact Transaction Line'[is_positive_sales_line] = 1
+)
+
+Deduplicated Sales Value =
+CALCULATE(
+    SUM('Fact Transaction Line'[line_value]),
+    'Fact Transaction Line'[is_positive_sales_line_deduplicated] = 1
+)
+
+Units Sold =
+CALCULATE(
+    SUM('Fact Transaction Line'[quantity]),
+    'Fact Transaction Line'[is_positive_sales_line] = 1
+)
+
+Distinct Invoices =
+CALCULATE(
+    DISTINCTCOUNT('Fact Transaction Line'[invoice_no]),
+    'Fact Transaction Line'[is_positive_sales_line] = 1
+)
+
+Identified Customers =
+CALCULATE(
+    DISTINCTCOUNT('Fact Transaction Line'[customer_key]),
+    'Fact Transaction Line'[customer_key] <> 0,
+    'Fact Transaction Line'[is_positive_sales_line] = 1
+)
+
+Average Invoice Value = DIVIDE([Primary Sales Value], [Distinct Invoices])
+
+Duplicate Revenue Impact = [Primary Sales Value] - [Deduplicated Sales Value]
+
+Duplicate Revenue Impact % =
+DIVIDE([Duplicate Revenue Impact], [Primary Sales Value])
+
+Primary Sales Lines =
+CALCULATE(
+    COUNTROWS('Fact Transaction Line'),
+    'Fact Transaction Line'[is_positive_sales_line] = 1
+)
+
+Cancellation Signal Lines =
+CALCULATE(
+    COUNTROWS('Fact Transaction Line'),
+    'Fact Transaction Line'[is_cancellation_invoice] = 1
+        || 'Fact Transaction Line'[is_negative_quantity] = 1
+)
+
+RFM Customer Count = DISTINCTCOUNT('Customer RFM'[CustomerID])
+
+RFM Monetary Value = SUM('Customer RFM'[Monetary])
+
+
+Merchandise Sales Value =
+CALCULATE(
+    [Primary Sales Value],
+    'Dim Product'[product_category] = "merchandise"
+)
+
+Merchandise Sales Share =
+DIVIDE(
+    [Merchandise Sales Value],
+    CALCULATE([Primary Sales Value], REMOVEFILTERS('Dim Product'[product_category]))
+)
+
+Product Category Sales Share =
+DIVIDE(
+    [Primary Sales Value],
+    CALCULATE([Primary Sales Value], REMOVEFILTERS('Dim Product'[product_category]))
+)
+
+Positive Sales Duplicate Lines =
+CALCULATE(
+    COUNTROWS('Fact Transaction Line'),
+    'Fact Transaction Line'[is_positive_sales_line] = 1,
+    'Fact Transaction Line'[is_exact_duplicate] = 1
+)
+
+
+Sales Value - Full Calendar Boundary Months =
+CALCULATE(
+    [Primary Sales Value],
+    KEEPFILTERS('Dim Date'[is_full_calendar_boundary_month] = 1)
+)
+
+Prior Month Sales Value - Full Calendar Boundary Months =
+VAR CurrentMonthStart = SELECTEDVALUE('Dim Date'[month_start_date])
+VAR PriorMonthStart = EOMONTH(CurrentMonthStart, -1) + 1
+VAR CurrentMonthHasFullBoundaries = MAX('Dim Date'[is_full_calendar_boundary_month]) = 1
+VAR PriorMonthHasFullBoundaries =
+    CALCULATE(
+        MAX('Dim Date'[is_full_calendar_boundary_month]),
+        REMOVEFILTERS('Dim Date'),
+        'Dim Date'[month_start_date] = PriorMonthStart
+    ) = 1
+RETURN
+IF(
+    CurrentMonthHasFullBoundaries && PriorMonthHasFullBoundaries,
+    CALCULATE(
+        [Primary Sales Value],
+        REMOVEFILTERS('Dim Date'),
+        'Dim Date'[month_start_date] = PriorMonthStart
+    )
+)
+
+MoM Growth - Full Calendar Boundary Months =
+VAR CurrentMonthIsComparable = MAX('Dim Date'[is_full_calendar_boundary_month]) = 1
+VAR CurrentMonthSales = [Primary Sales Value]
+VAR PriorMonthSales = [Prior Month Sales Value - Full Calendar Boundary Months]
+RETURN
+IF(
+    CurrentMonthIsComparable && NOT ISBLANK(PriorMonthSales),
+    DIVIDE(CurrentMonthSales - PriorMonthSales, PriorMonthSales)
+)
