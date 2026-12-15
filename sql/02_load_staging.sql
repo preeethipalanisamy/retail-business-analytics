@@ -20,7 +20,7 @@ IGNORE 1 LINES
  @has_valid_product_code, @is_unidentified_customer, @is_positive_sales_line,
  @is_positive_sales_line_deduplicated, @product_category)
 SET invoice_no = NULLIF(@invoice_no, ''),
-    stock_code = NULLIF(@stock_code, ''),
+    stock_code = UPPER(NULLIF(TRIM(@stock_code), '')),
     description = NULLIF(@description, ''),
     quantity = NULLIF(@quantity, ''),
     invoice_datetime = NULLIF(@invoice_datetime, ''),

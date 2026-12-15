@@ -1,4 +1,4 @@
-"""Online Retail II analysis pipeline (release 3.0).
+"""Online Retail II analysis pipeline.
 
 Primary sales definition: non-cancellation invoice, positive quantity and price,
 valid invoice date and non-empty stock code. Exact duplicates are flagged, not
@@ -22,6 +22,24 @@ def json_safe(value: Any) -> Any:
     if isinstance(value, pd.Timestamp): return value.isoformat()
     if pd.isna(value): return None
     return value
+
+
+def load_source(path: Path) -> pd.DataFrame:
+    """Load either the original Excel workbook or the Kaggle CSV export."""
+    if not path.exists():
+        raise FileNotFoundError(f"Input dataset not found: {path}")
+    if path.suffix.lower() == ".csv":
+        frame = pd.read_csv(path, encoding="utf-8-sig", low_memory=False)
+        frame.columns = [str(c).strip() for c in frame.columns]
+        missing = sorted(set(EXPECTED) - set(frame.columns))
+        if missing:
+            raise ValueError(f"CSV is missing required columns: {missing}")
+        frame = frame[EXPECTED].copy()
+        frame["SourceSheet"] = path.stem
+        if frame.empty:
+            raise ValueError("CSV contains no transaction rows")
+        return frame
+    return load_workbook(path)
 
 
 def load_workbook(path: Path) -> pd.DataFrame:
@@ -72,6 +90,9 @@ def classify_product(stock_code: Any, description: Any) -> str:
 def prepare_transactions(raw: pd.DataFrame) -> pd.DataFrame:
     x=raw.copy()
     for col in ["Invoice","StockCode","Description","Country"]: x[col]=x[col].astype("string").str.strip()
+    # Product identifiers are case-insensitive business keys in this analysis.
+    # Normalize before duplicate detection, grouping and dimension-key creation.
+    x["StockCode"] = x["StockCode"].str.upper()
     x["CustomerID"]=pd.to_numeric(x["Customer ID"],errors="coerce").astype("Int64")
     x["InvoiceDate"]=pd.to_datetime(x.InvoiceDate,errors="coerce")
     x["Quantity"]=pd.to_numeric(x.Quantity,errors="coerce"); x["UnitPrice"]=pd.to_numeric(x.Price,errors="coerce")
@@ -174,9 +195,9 @@ def build_outputs(x: pd.DataFrame, processed: Path, reports: Path, source: Path,
 
 def main():
     p=argparse.ArgumentParser(description="Run the Online Retail II analysis pipeline")
-    p.add_argument("--input",type=Path,default=Path("data/raw/online_retail_II.xlsx")); p.add_argument("--processed",type=Path,default=Path("data/processed")); p.add_argument("--reports",type=Path,default=Path("reports")); p.add_argument("--log-level",default="INFO"); p.add_argument("--export-detail",action="store_true",help="Also export full row-level gzip CSVs (large; not required for aggregate analysis)")
+    p.add_argument("--input",type=Path,default=Path("data/raw/online_retail_II.csv")); p.add_argument("--processed",type=Path,default=Path("data/processed")); p.add_argument("--reports",type=Path,default=Path("reports")); p.add_argument("--log-level",default="INFO"); p.add_argument("--export-detail",action="store_true",help="Also export full row-level gzip CSVs (large; not required for aggregate analysis)")
     a=p.parse_args(); logging.basicConfig(level=getattr(logging,a.log_level.upper(),logging.INFO),format="%(asctime)s | %(levelname)s | %(message)s")
-    raw=load_workbook(a.input); LOG.info("Combined source rows: %s",f"{len(raw):,}")
+    raw=load_source(a.input); LOG.info("Combined source rows: %s",f"{len(raw):,}")
     transformed=prepare_transactions(raw); result=build_outputs(transformed,a.processed,a.reports,a.input,export_detail=a.export_detail)
     LOG.info("Pipeline completed successfully"); print(json.dumps(result,indent=2,default=json_safe))
 if __name__=="__main__": main()

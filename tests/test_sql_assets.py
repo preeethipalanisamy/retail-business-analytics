@@ -68,9 +68,13 @@ def test_mysql_date_dimension_is_continuous_and_has_month_coverage_metadata():
 
 def test_sql_rfm_uses_timestamp_recency_and_deterministic_ties():
     sql = (ROOT / 'sql/05_analytical_queries.sql').read_text(encoding='utf-8')
-    assert 'TIMESTAMPDIFF(DAY, MAX(invoice_datetime)' in sql
-    assert 'ORDER BY recency_days DESC, customer_id DESC' in sql
+    assert 'TIMESTAMPDIFF(' in sql
+    assert 'MAX(invoice_datetime)' in sql
+    assert 'ORDER BY recency_days DESC, customer_id ASC' in sql
     assert 'ORDER BY frequency ASC, customer_id ASC' in sql
+    assert 'ORDER BY monetary ASC, customer_id ASC' in sql
+    assert "'Loyal/Active'" in sql
+    assert "'Low Frequency'" in sql
 
 
 

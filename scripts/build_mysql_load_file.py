@@ -11,7 +11,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from retail_analysis import load_workbook, prepare_transactions
+from retail_analysis import load_source, prepare_transactions
 
 OUTPUT_COLUMNS = [
     "Invoice", "StockCode", "Description", "Quantity", "InvoiceDate", "UnitPrice",
@@ -25,16 +25,15 @@ FLAG_COLUMNS = [c for c in OUTPUT_COLUMNS if c.startswith("Is") or c.startswith(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input", type=Path, default=ROOT / "data/raw/online_retail_II.xlsx")
+    parser.add_argument("--input", type=Path, default=ROOT / "data/raw/online_retail_II.csv")
     parser.add_argument("--source-csv", type=Path, help="Optional full transaction-line CSV export")
     parser.add_argument("--output", type=Path, default=ROOT / "data/mysql_load/retail_transactions.csv")
     args = parser.parse_args()
 
     if args.source_csv:
-        raw_columns = ["Invoice", "StockCode", "Description", "Quantity", "InvoiceDate", "Price", "Customer ID", "Country", "SourceSheet"]
-        raw = pd.read_csv(args.source_csv, usecols=raw_columns, encoding="utf-8-sig", low_memory=False)
+        raw = load_source(args.source_csv)
     else:
-        raw = load_workbook(args.input)
+        raw = load_source(args.input)
     tx = prepare_transactions(raw)
     export = tx[OUTPUT_COLUMNS].copy()
     for col in FLAG_COLUMNS:

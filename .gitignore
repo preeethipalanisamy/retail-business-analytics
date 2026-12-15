@@ -6,6 +6,11 @@ __pycache__/
 .env
 .DS_Store
 Thumbs.db
-data/raw/*.xlsx
+
+# Source data and generated full-row database load files are not committed.
+data/raw/*
+!data/raw/.gitkeep
 data/mysql_load/*.csv
+
+# Optional full row-level exports are large.
 data/processed/*.csv.gz

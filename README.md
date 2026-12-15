@@ -1,290 +1,232 @@
-# Retail Business EDA & Intelligence
+# Retail Business Analytics | Online Retail II
 
-An end-to-end retail analytics project built on the **UCI Online Retail II** transaction dataset. It demonstrates an auditable analyst workflow: profile invoice-line data, define sales populations, quantify duplicate sensitivity, build a MySQL star schema, analyse business performance with SQL, and communicate findings through a six-page Power BI report.
+**An end-to-end retail analytics case study using Python, MySQL and Power BI — from transaction-level data quality assessment to customer, product and market insights.**
 
-## Project at a glance
+![Python](https://img.shields.io/badge/Python-Data%20Preparation-blue)
+![SQL](https://img.shields.io/badge/SQL-MySQL%208-orange)
+![Power%20BI](https://img.shields.io/badge/Power%20BI-DAX-yellow)
+![Dataset](https://img.shields.io/badge/Rows-1.07M-informational)
 
-| Area | Implementation |
+## Dashboard preview
+
+The supplied six-page Power BI report is included as `retail_analytics.pbix`. Its visual design has been preserved.
+
+![Executive overview](assets/dashboard/overview.png)
+
+| Report page | Preview |
 |---|---|
-| Business domain | Retail sales, products, markets and customer behaviour |
-| Dataset | UCI Online Retail II |
-| Grain | One row per invoice product line |
-| Observation period | 1 Dec 2009 – 9 Dec 2011 |
-| Source rows | 1,067,371 |
-| Python | pandas, NumPy, openpyxl |
-| Database | MySQL 8 |
-| BI | Power BI Desktop, DAX |
-| Testing | pytest, release assertions, independent SQLite relational cross-check |
-| Analytical release | 3.2 |
+| Trends | ![Trends](assets/dashboard/trends.webp) |
+| Geography | ![Geography](assets/dashboard/geography.png) |
+| Products | ![Products](assets/dashboard/products.png) |
+| Customers | ![Customers](assets/dashboard/customers.png) |
+| Data Quality | ![Data Quality](assets/dashboard/data_quality.png) |
+| Data model | ![Model relationships](assets/dashboard/model_relationships.png) |
 
-## Business problem
+## Executive summary
 
-Retail transaction exports are operational records, not ready-made management information. An analyst must profile the source, distinguish positive sales from cancellation-related records, make duplicate treatment transparent, preserve data lineage, establish reusable metrics and build reporting that supports decisions without overstating what the data proves.
+I analysed **1,067,371 invoice-line records** from the UCI Online Retail II dataset to understand sales performance, product and country contribution, customer purchasing patterns and the effect of data-quality decisions on reported results.
 
-The project investigates:
-- Recorded sales value, units and invoice activity.
-- The effect of duplicate handling on reported sales.
-- Country and merchandise contribution.
-- Monthly, weekday and recorded invoice-hour patterns.
-- Identified-customer RFM segments and repeat-purchase cohorts.
-- Data-quality signals and analytical limitations.
+The primary reporting population contains **1,041,670 positive-sales lines** with **£20.97M** in recorded sales value across **40,077 invoices**. Rather than silently removing repeated rows, I retained them in the primary view and built a deduplicated sensitivity scenario. That decision changes reported sales value by **£496,334.12**, making data-quality treatment a material reporting consideration.
 
-This is descriptive analysis. It does not claim causal impact or unmeasured business outcomes.
-
-## End-to-end architecture
-
-```text
-UCI Online Retail II workbook
-          |
-          v
-Python ingestion, profiling and transformation
-          |
-          +--> Quality flags, inclusion rules and audit outputs
-          +--> Processed business aggregates
-          |
-          v
-MySQL 8 staging table
-          |
-          v
-Star schema: transaction-line fact + date/product/customer/country dimensions
-          |
-          +--> Reusable SQL views
-          +--> CTE/window-function analysis, RFM and cohort queries
-          +--> Validation and acceptance assertions
-          |
-          v
-Power BI semantic model and DAX measures
-          |
-          v
-Six-page retail analytics report
-```
-
-### Python workflow
-
-`src/retail_analysis.py`:
-- Reads both workbook sheets and adds source-sheet lineage.
-- Normalises text and parses dates/numeric fields.
-- Creates flags for cancellation-prefix invoices, negative/zero quantities, negative/zero prices, missing customer IDs, invalid dates/product codes and exact duplicates.
-- Retains exact duplicates in the primary sales population and creates a separate deduplicated sensitivity population.
-- Applies a transparent rule-based product taxonomy.
-- Produces monthly, country, product, merchandise, category, customer, RFM, cohort, cancellation-signal and time-pattern outputs.
-- Writes data-profile, audit and analytical report files.
-- Keeps full row-level detail export optional.
-
-### MySQL 8 workflow
-
-| SQL file | Purpose |
-|---|---|
-| `00_create_database.sql` | Creates the project schema |
-| `01_create_tables.sql` | Creates staging, fact and dimension tables |
-| `02_load_staging.sql` | Loads the generated CSV using `LOAD DATA LOCAL INFILE` |
-| `03_build_star_schema.sql` | Builds the dimensions and transaction-line fact |
-| `04_create_views.sql` | Creates reusable primary, deduplicated and performance views |
-| `05_analytical_queries.sql` | Business analysis, RFM, cohort, time patterns and review queries |
-| `06_validation.sql` | Relational and analytical validation |
-| `07_acceptance_assertions.sql` | Fail-fast release assertions |
-
-The fact table grain is one source invoice line. The four dimensions are date, product, customer and country. Invoice number remains a degenerate dimension on the fact table.
-
-### Power BI report
-
-`retail_analytics.pbix` contains six report pages:
-
-| Page | Main purpose |
-|---|---|
-| Overview | Sales KPIs, monthly trend, country contribution, top merchandise products and category mix |
-| Trends | Monthly sales, weekday analysis and weekday-by-hour heatmap |
-| Geography | Country performance table, market comparison bubble chart and country contribution |
-| Products | Top merchandise products and category sales contribution |
-| Customers | Customer count and sales value by SQL RFM segment, plus cohort-retention matrix |
-| Data Quality | Primary/deduplicated comparison, quality signals, partial December windows, methodology and reporting decision |
-
-The report uses DAX measures for primary sales, deduplicated sensitivity, units, distinct invoices, identified customers, average invoice value, duplicate impact and merchandise contribution. It also uses slicers, visual interactions, data labels, table data bars and conditional formatting.
-
-The Customers page uses the SQL-generated RFM snapshot. The Python pipeline also creates an RFM extract using a different segment taxonomy; those two outputs are not interchangeable. Drill-through pages and custom report-tooltip pages were deliberately deferred and are not included in this release.
-
-## Local setup
-
-### Requirements
-
-- Python 3.10 or later (the test run for this package used Python 3.13).
-- MySQL Server 8.0+ and MySQL Workbench or compatible client.
-- Power BI Desktop.
-- Packages in `requirements.txt`.
-
-### Python environment
-
-```bash
-python -m venv .venv
-
-# Windows PowerShell
-.venv\Scripts\Activate.ps1
-
-# macOS / Linux
-source .venv/bin/activate
-
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
-
-```bash
-python src/retail_analysis.py
-```
-
-The default run creates aggregate outputs in `data/processed/` and reports in `reports/`.
-
-Optional full row-level gzip exports:
-
-```bash
-python src/retail_analysis.py --export-detail
-```
-
-These exports can be large and are not required for the standard workflow.
-
-### Build the MySQL database
-
-Run these scripts in order:
-
-1. `sql/00_create_database.sql`
-2. `sql/01_create_tables.sql`
-3. `sql/02_load_staging.sql`
-4. `sql/03_build_star_schema.sql`
-5. `sql/04_create_views.sql`
-6. `sql/05_analytical_queries.sql`
-7. `sql/06_validation.sql`
-8. `sql/07_acceptance_assertions.sql`
-
-For `LOAD DATA LOCAL INFILE`, enable local-infile support on the MySQL server and client connection. The CSV path in `02_load_staging.sql` is relative to the project root; adjust it if your SQL client resolves file paths differently.
-
-### Open Power BI
-
-Open `retail_analytics.pbix` in Power BI Desktop. On a different machine, configure the MySQL connector, update the server/database connection, supply credentials and refresh after building the database. The PBIX is the finished report artifact; refreshing it elsewhere requires the local database and source data workflow.
-
-## Analytical definitions
-
-### Primary sales population
-
-A transaction line qualifies when:
-- Invoice is not cancellation-prefixed.
-- Quantity is positive.
-- Unit price is positive.
-- Invoice date is valid.
-- Stock code is present and non-empty.
-
-Exact duplicates are retained and flagged in the primary scenario.
-
-### Deduplicated sensitivity
-
-A separate population excludes subsequent exact copies across the eight source business fields. It is a sensitivity scenario, not automatically the corrected truth.
-
-### Sales value
-
-`Sales Value = Quantity × Unit Price`
-
-No product cost data is available; sales value is not profit or margin.
-
-### Customer analysis
-
-Rows with missing Customer IDs remain in sales analysis but are excluded from identified-customer counts, RFM segmentation and cohort analysis. Missing IDs are not merged into one synthetic customer.
-
-### Quality and classification rules
-
-Cancellation-prefix invoices and negative quantities are signals, not confirmed refunds or returns. High-quantity candidates are review flags, not automatic deletions. Product categories are analyst-defined, rule-based labels that should be reviewed before operational use.
-
-### Time coverage
-
-The last observed transaction dates for December are:
-- 23 Dec 2009
-- 23 Dec 2010
-- 9 Dec 2011
-
-These are shortened observed windows, not complete calendar months. The continuous date dimension and monthly boundary metadata support cautious comparisons; boundary coverage does not prove every intervening date contains transactions.
-
-## Key findings
-
-Release 3.2 primary and sensitivity baseline:
+### Key numbers
 
 | Metric | Result |
 |---|---:|
 | Source transaction lines | 1,067,371 |
 | Primary positive-sales lines | 1,041,670 |
-| Primary sales value | 20,972,594.568 |
-| Primary units | 11,420,305 |
+| Primary sales value | £20,972,594.57 |
+| Units sold | 11,420,305 |
 | Distinct invoices | 40,077 |
 | Identified customers | 5,878 |
-| Deduplicated positive-sales lines | 1,007,913 |
-| Deduplicated sales value | 20,476,260.448 |
-| Exact duplicate rows flagged | 34,335 |
-| Positive-sales duplicate rows retained | 33,757 |
-| Sales-value difference between scenarios | 496,334.120 |
+| UK share of primary sales | 85.21% |
+| Duplicate-inclusive vs deduplicated sales difference | £496,334.12 |
 
-Other findings:
-- United Kingdom: approximately **85.21%** of primary sales value.
-- Merchandise: approximately **95.93%** of primary sales value under the rule-based taxonomy.
-- Highest-revenue month: **November 2011**, approximately **1.51 million**.
-- Highest-revenue merchandise item: **REGENCY CAKESTAND 3 TIER**.
-- **PAPER CRAFT, LITTLE BIRDIE** records 168,469.60 across one invoice and 80,995 units. It is a review candidate, not a proven error.
-- The SQL RFM snapshot contains 5,878 customers. Champions contains 1,345 customers and contributes approximately 68.8% of identified-customer sales value. Segment labels are relative descriptive classifications, not predictions.
+## Business questions
 
-### Known reconciliation note
+The analysis was structured around questions a retail analyst could investigate with invoice-line data:
 
-The Python-generated merchandise aggregate and final MySQL/Power BI product ranking differ for `WHITE HANGING HEART T-LIGHT HOLDER`. Python records 262,931.16, 5,356 invoices and 96,086 units; the MySQL/Power BI result supplied during final review records 266,923.55, 5,455 invoices and 96,683 units. Overall primary sales totals reconcile, but this product-level difference remains unresolved. Both outputs are preserved and documented rather than silently overwritten.
+1. What is the scale and quality of the transaction data, and which records require review?
+2. How sensitive are reported sales to duplicate treatment?
+3. How do sales change over time, and which months have incomplete observation windows?
+4. Which countries and merchandise products contribute most to recorded sales?
+5. How concentrated is customer value, and how frequently do identified customers purchase?
+6. How do customer cohorts behave after their first observed purchase?
+7. What operational or commercial actions are reasonable to investigate from these patterns?
 
-The Python RFM extract and SQL RFM snapshot also use different segment taxonomies. The final Power BI customer page uses the SQL snapshot.
+## Findings and business implications
 
-## Repository structure
+| Finding | What it may mean | Suggested action | Metric to monitor |
+|---|---|---|---|
+| The UK contributes 85.21% of primary sales value. | The recorded business is highly concentrated in its home market. | Protect core-market availability and assess international expansion using market-level repeat purchasing and order economics. | Country sales share, repeat-invoice rate, average invoice value |
+| The top 10% of identified customers contribute approximately 63.9% of identified-customer sales value. | A relatively small customer group accounts for a large share of identified-customer value. | Consider a high-value account review and monitor concentration risk. | Top-decile sales share, customer retention |
+| 27.6% of identified customers have only one observed invoice. | A sizeable group has no second observed purchase in the dataset window. | Test a second-purchase engagement initiative; evaluate against a holdout where feasible. | Second-purchase rate, 90-day repeat rate |
+| Average month-2 cohort retention is 21.2% when each cohort is weighted equally. The customer-weighted rate is 23.1%. | A portion of first-observed customers return in the following calendar month, but retention varies by cohort. | Compare cohorts by acquisition month and test follow-up timing rather than assuming one universal intervention. | Month-2 retention, month-3 retention |
+| September–November represented 34.6% of 2010 primary sales. | Sales were concentrated in the final four months of that observed year, with a strong autumn/holiday period. | Review historical stock and campaign readiness before the seasonal peak. | Monthly sales, units, stock availability (not present in this dataset) |
+| January–November 2011 sales were 1.8% higher than January–November 2010. | The comparable eleven-month period shows modest growth in recorded sales value. | Investigate customer retention, product mix and market contribution before deciding on acquisition investment. | Like-for-like sales, repeat-customer sales, average invoice value |
+| 15.4% of primary sales value is associated with records without a Customer ID. | Customer-level analysis does not cover all recorded sales. | Improve customer identification capture and monitor the share of sales linked to known customers. | Customer ID capture rate by invoice and sales value |
+| EIRE records £664,431.78 across 626 invoices and only five identified customers. | The market-level average invoice value is high, but the customer base is very small. | Investigate whether a small number of wholesale or high-volume accounts explain the pattern before treating it as a broad market opportunity. | Customer concentration, invoice value distribution, repeat invoices |
+
+These are descriptive findings and hypotheses for further investigation. They do not prove that a proposed action will cause improved sales or retention.
+
+## Data and analytical method
+
+**Source:** [UCI Machine Learning Repository — Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii)  
+**Citation:** Chen, D. (2012). *Online Retail II* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D  
+**License:** CC BY 4.0. Attribute the dataset to its creator and UCI when redistributing or adapting it.  
+**Currency:** British pounds sterling (GBP, £), as specified by UCI.  
+**Period:** 1 December 2009 to 9 December 2011.  
+**Grain:** One invoice product line. An invoice can contain multiple lines.
+
+The Kaggle CSV used for this final rebuild has eight source columns: `Invoice`, `StockCode`, `Description`, `Quantity`, `InvoiceDate`, `Price`, `Customer ID` and `Country`. The pipeline adds a `SourceSheet` lineage field.
+
+### Data preparation
+
+- Parse invoice timestamps and numeric quantity/price fields.
+- Trim text fields and normalize `StockCode` to uppercase before duplicate detection, aggregation and database loading.
+- Preserve missing Customer IDs; do not create a synthetic customer.
+- Flag cancellation-prefix invoices, negative quantities, zero/negative prices, missing descriptions and exact duplicate records.
+- Define primary positive sales as non-cancellation invoice lines with positive quantity, positive price, valid date and non-empty stock code.
+- Retain exact duplicates in the primary reporting population and calculate a separate deduplicated sensitivity population.
+- Derive product reporting categories using explicit, analyst-defined rules.
+- Record first/last observed dates so partial calendar months are not mistaken for complete months.
+
+### Duplicate sensitivity
+
+| Scenario | Lines | Sales value | Units | Invoices |
+|---|---:|---:|---:|---:|
+| Primary — duplicates retained | 1,041,670 | £20,972,594.57 | 11,420,305 | 40,077 |
+| Deduplicated sensitivity | 1,007,913 | £20,476,260.45 | 11,205,148 | 40,077 |
+| Difference | 33,757 lines | £496,334.12 | 215,157 | 0 |
+
+Duplicate rows are repeated source records, not automatically confirmed errors. The primary and sensitivity views are both retained so reporting decisions remain transparent.
+
+### Analytical techniques
+
+- Exploratory data analysis and data-quality profiling.
+- Rule-based data cleaning and feature engineering.
+- SQL joins, aggregations, CTEs and window functions.
+- Star-schema dimensional modelling.
+- Month-over-month analysis and country/product contribution.
+- Customer purchase-frequency and revenue-concentration analysis.
+- RFM scoring and cohort retention.
+- Power BI measures, slicers, conditional formatting and interactive report pages.
+- Automated tests and cross-output reconciliation.
+
+## Tools and how they were used
+
+| Tool | Evidence in this project |
+|---|---|
+| Python | Reproducible ingestion, transformation, profiling and aggregate generation |
+| Pandas / NumPy | Data cleaning, quality flags, grouping, RFM and cohort calculations |
+| MySQL 8 | Staging, fact/dimension tables, views, analytical SQL and acceptance assertions |
+| Power BI | Six-page report, semantic model and interactive visual analysis |
+| DAX | Primary sales, deduplicated sensitivity, units, invoices, customers and reporting measures |
+| pytest | Automated transformation, baseline and SQL-asset checks |
+
+## Project workflow
 
 ```text
-Retail_Analysis_Delivery/
+Online Retail II CSV
+        |
+        v
+Python ingestion and profiling
+        |
+        +--> Standardized product codes
+        +--> Quality flags and sales populations
+        +--> Processed analytical aggregates
+        |
+        v
+MySQL 8 staging table
+        |
+        v
+Star schema
+(fact transaction line + date/product/customer/country dimensions)
+        |
+        +--> SQL analysis, RFM and cohorts
+        +--> Validation and acceptance assertions
+        |
+        v
+Power BI semantic model and six-page report
+        |
+        v
+Business findings and recommendations
+```
+
+## Repository map
+
+```text
+.
 ├── README.md
-├── .gitignore
-├── CHANGELOG.md
-├── requirements.txt
 ├── retail_analytics.pbix
+├── requirements.txt
+├── src/
+│   └── retail_analysis.py
+├── scripts/
+│   ├── build_mysql_load_file.py
+│   ├── build_powerbi_extracts.py
+│   ├── check_relational_model.py
+│   ├── check_release.py
+│   └── validate_mysql_load_file.py
+├── sql/
+│   ├── 00_create_database.sql
+│   ├── 01_create_tables.sql
+│   ├── 02_load_staging.sql
+│   ├── 03_build_star_schema.sql
+│   ├── 04_create_views.sql
+│   ├── 05_analytical_queries.sql
+│   ├── 06_validation.sql
+│   └── 07_acceptance_assertions.sql
 ├── data/
-│   ├── mysql_load/       # Generated locally; CSV excluded from Git
-│   ├── powerbi/          # Compact extracts, DAX and model relationship reference
-│   └── processed/        # Python-generated aggregate outputs
-├── docs/                 # Architecture, specifications, runbooks and interview guide
-├── reports/              # Audit, profiling, validation and findings
-├── scripts/              # Load-file builders and validation utilities
-├── sql/                  # MySQL schema, load, model, views and analysis
-├── src/                  # Python analysis pipeline
-└── tests/                # Automated tests
+│   ├── raw/                 # Downloaded source file; excluded from Git
+│   ├── processed/           # Python-generated aggregate outputs
+│   └── powerbi/             # Compact Power BI import extracts and model references
+├── reports/                 # Profiling, pipeline audit and findings
+├── docs/
+│   ├── DATA_DICTIONARY.md
+│   ├── METHODOLOGY_AND_FINDINGS.md
+│   └── SETUP.md
+├── assets/
+│   └── dashboard/           # Report screenshots
+└── tests/
 ```
 
-## Validation
+## Run the project
 
-The package review executed the Python test suite:
+See [`docs/SETUP.md`](docs/SETUP.md) for the complete execution sequence. In brief:
 
-```text
-18 passed
+```bash
+python -m venv .venv
+# Activate the environment, then:
+pip install -r requirements.txt
+python src/retail_analysis.py --input data/raw/online_retail_II.csv
+python scripts/build_mysql_load_file.py --input data/raw/online_retail_II.csv
+python scripts/build_powerbi_extracts.py
+pytest -q
 ```
 
-The release-level report check also passed:
+The source CSV and generated MySQL load file are intentionally excluded from Git to keep the repository manageable. Download the source from UCI/Kaggle and place it at `data/raw/online_retail_II.csv`.
 
-```text
-Release checks passed
-```
+## Validation status
 
-The package includes a full-load preflight validation report and an independent SQLite relational-model cross-check. The SQLite cross-check reproduced the primary/deduplicated metrics, matched all 25 monthly aggregates and found zero orphan dimension keys. It is not a substitute for MySQL execution.
-
-The project owner reports successful local execution of the MySQL build/validation workflow and completion of the six-page Power BI report. The PBIX package was inspected and contains the six expected pages. The review environment did not independently connect to the owner's MySQL instance or refresh the PBIX in Power BI Desktop. See `docs/validation_status.md`.
+- The Python pipeline was run against the uploaded 1,067,371-row CSV during this rebuild.
+- The primary and deduplicated baselines reproduce the established project totals.
+- Product identifiers are now uppercased before duplicate detection and grouping. This resolves the `85123A` / `85123a` case split; the normalized product result is £266,923.55, 96,683 units and 5,455 invoices for `85123A`.
+- Python RFM and the SQL query library now use the same five segment labels and score logic.
+- The automated test suite contains 20 passing tests in the final package; see `docs/METHODOLOGY_AND_FINDINGS.md` for validation scope.
+- The supplied PBIX is included unchanged to preserve the report's appearance. Its embedded model was not refreshed in this environment; its visual design is preserved, but its embedded data/segment snapshot should be treated as the supplied report version, not as a newly refreshed model.
 
 ## Limitations
 
-- No product costs: profit and margin cannot be calculated.
-- No inventory or fulfilment data: stock availability and delivery performance cannot be evaluated.
-- No marketing spend or campaign exposure: marketing ROI cannot be measured.
-- No customer demographics: demographic segmentation is unsupported.
-- Cancellation signals do not establish confirmed refunds.
-- Duplicate flags do not prove source errors.
-- RFM and cohort outputs describe observed history, not future behaviour or lifetime value.
-- December observation windows are partial.
-- Product categories are analyst-defined rules.
-- One product-level aggregate discrepancy remains documented.
+- Sales value is not profit: product cost and margin are unavailable.
+- Inventory, marketing spend, customer demographics and fulfilment data are not included.
+- Cancellation indicators are not confirmed refunds.
+- Duplicate flags do not prove the source records are erroneous.
+- Customer analysis excludes rows without an identified Customer ID.
+- Product categories are rule-based classifications, not an official merchant taxonomy.
+- The final observed December windows are partial.
+- RFM and cohort outputs describe historical behaviour; they are not predictive models.
+- The dataset represents one historical retailer and is not evidence of current market conditions.
 
 ## Skills demonstrated
 
-Business problem framing; data profiling and cleaning; quality-flag design; duplicate sensitivity analysis; pandas/NumPy transformation; reproducible pipeline design; MySQL staging and star-schema modelling; SQL CTEs, window functions, views and validation; RFM and cohort analysis; Power BI semantic modelling and DAX; slicers and visual interactions; conditional formatting and heatmaps; testing, reconciliation, data lineage and analytical communication.
-
+Data analysis · EDA · Data cleaning · Data quality · Python · Pandas · NumPy · MySQL · SQL · CTEs · Window functions · Dimensional modelling · Star schema · ETL · RFM analysis · Cohort analysis · Customer segmentation · Revenue concentration · KPI development · Power BI · DAX · Data visualization · Business recommendations · Data validation

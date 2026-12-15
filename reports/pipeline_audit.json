@@ -1,11 +1,11 @@
 {
   "release": "3.0",
-  "source_file": "online_retail_II.xlsx",
+  "source_file": "online_retail_II.csv",
   "raw_rows": 1067371,
   "primary_sales_definition": "positive quantity and unit price, non-cancellation invoice, valid date and stock code; exact duplicates retained and flagged",
   "primary_sales": {
     "rows": 1041670,
-    "revenue": 20972594.567999996,
+    "revenue": 20972594.568,
     "units": 11420305,
     "invoices": 40077,
     "identified_customers": 5878
@@ -31,5 +31,6 @@
   "high_quantity_review_rows": 333,
   "revenue_definition": "Quantity * UnitPrice; not profit",
   "cancellation_interpretation": "Cancellation-related signals; not confirmed refunds",
-  "product_classification": "Rule-based reporting labels; inspect mapping before business use"
+  "product_classification": "Rule-based reporting labels; inspect mapping before business use",
+  "product_code_normalization": "StockCode values are trimmed and uppercased before duplicate detection and aggregation."
 }

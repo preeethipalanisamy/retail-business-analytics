@@ -36,7 +36,7 @@
   },
   "exact_duplicate_rows": 34335,
   "unique_invoice_ids": 53628,
-  "unique_stock_codes": 5304,
+  "unique_stock_codes": 5131,
   "unique_customers": 5942,
   "unique_countries": 43,
   "numeric_quality": {
@@ -60,7 +60,6 @@
   "invalid_date_rows": 0,
   "invoice_ids_starting_C": 19494,
   "source_sheet_rows": {
-    "Year 2010-2011": 541910,
-    "Year 2009-2010": 525461
+    "online_retail_II": 1067371
   }
 }
