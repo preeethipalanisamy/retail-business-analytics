@@ -184,7 +184,7 @@ Recommendations are hypotheses for operational testing. This observational datas
 
 The Python pipeline was executed against the uploaded Kaggle CSV during the final package build. It reproduced the primary and deduplicated baseline totals.
 
-The test suite is run separately and covers pipeline transformations, data baselines, SQL assets and report-level invariants. A successful Python test run does not prove that the user's local MySQL server or Power BI Desktop has refreshed successfully.
+The test suite is run separately and covers pipeline transformations, data baselines, SQL assets and report-level invariants. A successful Python test run does not independently verify a MySQL server execution or a Power BI Desktop refresh.
 
 The supplied PBIX is retained byte-for-byte to preserve its visual design. Its embedded model was not refreshed during packaging. The refreshed aggregate CSVs and SQL outputs are available in the repository; the PBIX should be understood as the original supplied report snapshot until refreshed against the rebuilt MySQL model.
 
